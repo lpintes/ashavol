@@ -67,7 +67,9 @@ Three classes, no Gradle:
   is touched on the main thread; GATT callbacks post to the handler.
 - `MainActivity` — starts/stops the service and is the settings screen:
   rows Minimum, Maximum, Left, Right with "Quieter"/"Louder" buttons in 1 dB
-  steps (keeps `min <= max`), plus a "Hearing devices" button. It writes the
+  steps (keeps `min <= max`), plus a "Hearing devices" button and a
+  "Stop service"/"Start service" toggle (same as `--ez stop true`; opening
+  the app starts the service again). It writes the
   tuning (buttons and adb extras alike) straight to prefs, then starts the
   service, which rereads them through `VolumeService.tuning`. Stores pref
   `enabled` (true on start, false on `--ez stop true`); a button press

@@ -32,6 +32,7 @@ public class MainActivity extends Activity {
     private static final String[] LABELS = {"Minimum", "Maximum", "Left", "Right"};
 
     private TextView status;
+    private Button toggle;
     private final TextView[] values = new TextView[LABELS.length];
 
     @Override
@@ -50,6 +51,17 @@ public class MainActivity extends Activity {
         devices.setText("Hearing devices");
         devices.setOnClickListener(v -> openHearingDevices());
         root.addView(devices);
+
+        toggle = new Button(this);
+        toggle.setText("Start service");
+        toggle.setOnClickListener(v -> {
+            if (VolumeService.prefs(this).getBoolean("enabled", false)) {
+                stop();
+            } else {
+                handle(new Intent());
+            }
+        });
+        root.addView(toggle);
 
         for (int i = 0; i < LABELS.length; i++) {
             root.addView(tuningRow(i));
@@ -154,6 +166,14 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Android's own, much louder volume reaches the hearing devices from now on. */
+    private void stop() {
+        VolumeService.prefs(this).edit().putBoolean("enabled", false).apply();
+        stopService(new Intent(this, VolumeService.class));
+        status.setText("ASHA volume override stopped");
+        toggle.setText("Start service");
+    }
+
     private void handle(Intent intent) {
         VolumeService.migratePrefs(this);
         SharedPreferences p = VolumeService.prefs(this);
@@ -165,11 +185,8 @@ public class MainActivity extends Activity {
                     Manifest.permission.POST_NOTIFICATIONS}, 1);
             return;
         }
-        Intent svc = new Intent(this, VolumeService.class);
         if (intent.getBooleanExtra("stop", false)) {
-            p.edit().putBoolean("enabled", false).apply();
-            stopService(svc);
-            status.setText("ASHA volume override stopped");
+            stop();
             return;
         }
         SharedPreferences.Editor e = p.edit();
@@ -180,8 +197,9 @@ public class MainActivity extends Activity {
         }
         // BootReceiver restarts the service only if it was left running.
         e.putBoolean("enabled", true).apply();
-        startForegroundService(svc);
+        startForegroundService(new Intent(this, VolumeService.class));
         status.setText("ASHA volume override running");
+        toggle.setText("Stop service");
         showValues();
         // Motorola's freezer stops the service while the screen is off unless the app
         // is exempt from battery optimization; Android's volume then goes through.
