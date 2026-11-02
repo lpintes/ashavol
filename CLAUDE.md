@@ -23,8 +23,10 @@ are in `TODO.md`.
   "<owner> Hearing Devi".
   Companion app `com.cochlear.clientremote` (Nucleus Smart).
 - The user often switches the processors to a Cochlear TV Streamer (computer
-  audio). The phone then drops the ASHA profile, but the LE link, and this
-  service's GATT connection, may stay up.
+  audio). Phone audio has priority: any sound from the phone (screen off
+  announcement, notification) switches the processors back by itself.
+  Verified 2026-11-02: while on the TV Streamer, the ASHA profile stayed
+  Connected for both sides and the `TYPE_HEARING_AID` output stayed present.
 
 ## Architecture
 
@@ -63,7 +65,9 @@ Three classes, no Gradle:
   plus a per-side offset `left`/`right` (side from bit 0 of byte 1 of the ASHA
   ReadOnlyProperties characteristic, read before the device counts as ready;
   an unknown side gets the quieter offset). Every written value is clamped to
-  `MIN_DB..MAX_DB` (-127..-40), so no setting can exceed the ceiling. Values are
+  `MIN_DB..MAX_DB` (-127..-40), so no setting can exceed the ceiling. Nothing
+  is written while no `TYPE_HEARING_AID` output exists (checked fresh before
+  each write), since the index then belongs to another device. Values are
   stored in SharedPreferences `ashavol` in device-protected storage
   (`VolumeService.prefs`), readable before the first unlock. Older versions
   kept them in normal storage; `migratePrefs` moves them (verified). All state

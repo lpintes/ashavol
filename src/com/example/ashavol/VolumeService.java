@@ -325,6 +325,16 @@ public class VolumeService extends Service {
     }
 
     private void writeAll() {
+        if (volumeChars.isEmpty()) {
+            return;
+        }
+        // Without a hearing aid output the index belongs to another device: after
+        // playback ends the music index switches to the speaker's value before the
+        // removal callback arrives. Asked fresh, the cached flag may lag behind.
+        if (!hasHearingAidOutput()) {
+            Log.i(TAG, "no hearing aid output, not writing");
+            return;
+        }
         Integer db = targetDb();
         if (db == null) {
             return;

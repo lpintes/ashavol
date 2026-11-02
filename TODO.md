@@ -7,8 +7,14 @@
   music index then switches to the speaker's value. A poll can see that index
   before the removal callback and write a burst for it (seen: speaker index 2
   vs hearing aid index 1). Nothing plays at that moment and the next Start
-  rewrites the volume, but it is a louder value than intended; consider
-  ignoring index changes when no hearing aid output is present.
+  rewrites the volume, but it is a louder value than intended. `writeAll` now
+  asks `getDevices` fresh and skips the write without a hearing aid output
+  ("no hearing aid output, not writing"); not yet verified that the output is
+  gone by the time the index switches. Not reproduced 2026-11-02: an idle
+  stream only gets an ASHA Stop (~17 s after speech) while the output stays;
+  with its keep-alive setting on, Corvus does not even let it stop. The TV
+  Streamer does not drop the ASHA profile either. The output probably goes
+  away only when the processors really disconnect (turned off, out of range).
 - Sometimes only one processor connects for streaming after a service restart
   (e.g. `adb install -r`) or after switching from the TV Streamer back to the
   phone; the user has to disconnect and reconnect them, sometimes several
