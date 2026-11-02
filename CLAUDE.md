@@ -135,6 +135,15 @@ Three classes, no Gradle:
   engines: `am_uid_stopped` then `am_kill ... Foreground kill`. It acts like a
   force stop, so `START_STICKY` does not bring the service back. Not yet known
   whether the battery exemption prevents it.
+- Heavy overnight drain (~12 %, ~50 mA screen off, CPU awake ~100 %) is not
+  caused by ashavol. After any ASHA session the Bluetooth driver keeps the
+  kernel wakelock `bt_drv_io` held nearly all the time (also with the
+  processors off and disconnected, without ashavol and without Nucleus Smart
+  running). Restarting Bluetooth clears it (`cmd bluetooth_manager
+  disable/enable` or the toggle in the Corvus UI). Verified 2026-11-01/02:
+  with Bluetooth restarted at bedtime, the night cost 4 % and `bt_drv_io`
+  grew only 54 min in over 23 h. Check with
+  `adb shell dumpsys batterystats | grep "Kernel Wake lock bt_drv_io"`.
 
 ## Build, install, debug
 
