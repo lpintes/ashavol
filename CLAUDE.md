@@ -33,7 +33,10 @@ Three classes, no Gradle:
 - `VolumeService` — foreground service (type `connectedDevice`). Owns a GATT
   connection (`autoConnect=true`) to each bonded LE device whose name contains
   "Hearing" (at start, on `ACTION_BOND_STATE_CHANGED` to BONDED, and when a
-  `TYPE_HEARING_AID` output appears; BOND_NONE closes the client). A watchdog
+  `TYPE_HEARING_AID` output appears; BOND_NONE closes the client). Bluetooth
+  turning off closes all clients and `STATE_ON` creates them again at once,
+  so the stream after a Bluetooth restart is quiet from the start (verified by
+  listening). A watchdog
   (every minute and 5 s after `ACTION_ACL_CONNECTED` or a hearing aid output)
   recreates a client that has stayed disconnected: once, after the processors
   restarted, the stack kept our client registered with no pending autoConnect
@@ -133,8 +136,8 @@ Three classes, no Gradle:
   Manually: `adb shell dumpsys deviceidle whitelist +com.example.ashavol`.
 - Motorola also kills idle processes, including foreground services and TTS
   engines: `am_uid_stopped` then `am_kill ... Foreground kill`. It acts like a
-  force stop, so `START_STICKY` does not bring the service back. Not yet known
-  whether the battery exemption prevents it.
+  force stop, so `START_STICKY` does not bring the service back. With the
+  battery exemption it no longer happens (confirmed by the user).
 - Heavy overnight drain (~12 %, ~50 mA screen off, CPU awake ~100 %) is not
   caused by ashavol. After any ASHA session the Bluetooth driver keeps the
   kernel wakelock `bt_drv_io` held nearly all the time (also with the

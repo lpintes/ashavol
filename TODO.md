@@ -12,15 +12,14 @@
 - Sometimes only one processor connects for streaming after a service restart
   (e.g. `adb install -r`) or after switching from the TV Streamer back to the
   phone; the user has to disconnect and reconnect them, sometimes several
-  times. Not yet known whether our GATT client causes it. Next time, capture
+  times; at other times only restarting the processors helps, which points to
+  two different causes. The user suspects Cochlear firmware. After a
+  Bluetooth restart (2026-11-02) the right side connected first, the left one
+  later and its link was unstable for a while before it settled. Not yet known
+  whether our GATT client plays a part. Next time, capture
   `adb logcat -b all` around the event and compare `hearing_aid.cc`
   OnGattConnected / ConnectSocket for both sides with our `state=` lines.
 - Watchdog log noise: while the processors are off, it recreates both clients
   every minute and logs 3 lines per side (116 recreations in one hour off).
   Log only the first recreation per disconnect, or back off the interval.
-- Handle Bluetooth being turned off and on (GATT objects may need recreating),
-  and newly bonded processors without restarting the service.
 - Optional: notification action to stop the override.
-- Watch whether Motorola still kills the service ("Foreground kill") now that
-  it has the battery exemption. If it does, add a safety net, e.g. a Tasker
-  task that starts `MainActivity` (or the service) every few minutes.

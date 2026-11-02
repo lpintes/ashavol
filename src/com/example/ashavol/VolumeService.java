@@ -148,6 +148,8 @@ public class VolumeService extends Service {
                 Context.RECEIVER_EXPORTED);
         registerReceiver(aclReceiver, new IntentFilter(BluetoothDevice.ACTION_ACL_CONNECTED),
                 Context.RECEIVER_EXPORTED);
+        registerReceiver(adapterReceiver, new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED),
+                Context.RECEIVER_EXPORTED);
         audio.registerAudioPlaybackCallback(playbackCallback, handler);
         audio.registerAudioDeviceCallback(deviceCallback, handler);
         audio.addOnModeChangedListener(handler::post, modeListener);
@@ -179,17 +181,11 @@ public class VolumeService extends Service {
         unregisterReceiver(volumeReceiver);
         unregisterReceiver(bondReceiver);
         unregisterReceiver(aclReceiver);
+        unregisterReceiver(adapterReceiver);
         audio.unregisterAudioPlaybackCallback(playbackCallback);
         audio.unregisterAudioDeviceCallback(deviceCallback);
         audio.removeOnModeChangedListener(modeListener);
-        for (BluetoothGatt g : gatts.values()) {
-            g.close();
-        }
-        gatts.clear();
-        volumeChars.clear();
-        rightSide.clear();
-        connected.clear();
-        connectStartedAt.clear();
+        forgetAll();
         super.onDestroy();
     }
 
@@ -379,6 +375,12 @@ public class VolumeService extends Service {
         connectStartedAt.remove(addr);
     }
 
+    private void forgetAll() {
+        for (String addr : new ArrayList<>(gatts.keySet())) {
+            forget(addr);
+        }
+    }
+
     /**
      * Recreates every client that is not connected and has had time to connect.
      * Seen in practice: after the processors restarted, our client stayed registered
@@ -422,6 +424,24 @@ public class VolumeService extends Service {
                     BluetoothDevice.class);
             if (d != null && gatts.containsKey(d.getAddress())) {
                 Log.i(TAG, d.getAddress() + " link up");
+                scheduleCheck();
+            }
+        }
+    };
+
+    // Turning Bluetooth off kills our clients. Without new ones right at STATE_ON, the
+    // processors reconnect and stream at Android's volume until the watchdog notices.
+    private final BroadcastReceiver adapterReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            int state = intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1);
+            if (state == BluetoothAdapter.STATE_TURNING_OFF) {
+                Log.i(TAG, "Bluetooth turning off");
+                forgetAll();
+            } else if (state == BluetoothAdapter.STATE_ON) {
+                Log.i(TAG, "Bluetooth on");
+                forgetAll();
+                connectAll();
                 scheduleCheck();
             }
         }
