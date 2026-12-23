@@ -59,8 +59,11 @@ any specification, so other people and devices may need different values.
 
 ## Build
 
-No Gradle. Needs the Android command line tools, build-tools 36.0.0 and
-platform android-36; adjust `SDK` in `build.sh`.
+No Gradle. Needs a JDK (17 or newer) and an Android SDK with build-tools and
+platform android-35 or newer. Set `ANDROID_HOME` to the SDK directory; the JDK is taken
+from `JAVA_HOME` or `PATH`. On Windows run the script from Git Bash. The newest
+installed build-tools and platform are used; set `BUILD_TOOLS_VERSION` or
+`ANDROID_PLATFORM` to pick others.
 
     ./build.sh
     adb install -r ashavol.apk

@@ -159,10 +159,13 @@ Three classes, no Gradle:
     adb shell am start -n com.example.ashavol/.MainActivity --ei min -127 --ei max -64
     adb logcat -s AshaVol
 
-`build.sh` has the SDK path hard-coded (scoop `android-clt`, build-tools
-36.0.0, platform android-36). Run it from Git Bash. `debug.keystore` is not in
-git but must be kept: the installed app is signed with it, a new key would
-force an uninstall. `adb install -r` kills the service; `BootReceiver`
+`build.sh` finds the SDK through `ANDROID_HOME` (set by scoop `android-clt`)
+and uses the newest installed stable build-tools and platform;
+`BUILD_TOOLS_VERSION` and `ANDROID_PLATFORM` override the choice. Run it from
+Git Bash. Verified with Temurin 25, build-tools 36.0.0 and android-37.2; the
+"restricted method" warnings from `apksigner` on JDK 25 are harmless.
+`debug.keystore` is not in git but must be kept: the installed app is signed
+with it, a new key would force an uninstall. `adb install -r` kills the service; `BootReceiver`
 restarts it within about a second if it was enabled (verified), otherwise
 start it with `am start`.
 
