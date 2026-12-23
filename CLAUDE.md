@@ -127,7 +127,6 @@ Three classes, no Gradle:
   `android.settings.HEARING_DEVICES_SETTINGS` opens the system page that can,
   and an app may start it; it needs `FLAG_ACTIVITY_NEW_TASK | CLEAR_TASK`,
   otherwise an open Settings task only comes to front on its old page.
-- With offsets the user's balance is left +3 dB, right 0.
 - Our ASHA volume writes do not affect the TV Streamer volume; the two are
   independent (verified by listening).
 - `adb shell cmd media_session volume --stream 3 --set 0` does not change the
